@@ -1,2 +1,28 @@
 # mongo-solution-architect-demo
-A repo for a demo project showing Open Spec at work
+
+A small MongoDB-backed payments service used to demo [OpenSpec](https://github.com/Fission-AI/OpenSpec): spec-driven development with AI coding agents. The demo shows one change, "make `POST /payments` idempotent", going from reviewed spec to merged code.
+
+See [DEMO.md](DEMO.md) for the runbook and answer key.
+
+## Quick start
+
+```bash
+npm install
+npm run db:up        # MongoDB 7 via Docker
+npm test             # integration tests need MongoDB on localhost:27017
+npm run dev          # API on http://localhost:3000
+```
+
+Set `MONGODB_URI` and `MONGODB_DB` (see `.env.example`) to use another database.
+
+## API (today)
+
+- `POST /payments` with `{ "amount": 1999, "currency": "USD", "customerId": "cust_1" }` returns 201. Amounts are integers in minor units.
+- `GET /payments/:id` returns the payment, or 404.
+- `GET /health`
+
+## Layout
+
+- `src/` service code: `app.ts`, `db.ts`, `payments/`
+- `test/` Vitest tests (integration tests use a throwaway database per run)
+- `openspec/` specs of current behavior, project config, and in-flight changes
