@@ -4,10 +4,10 @@ Goal: show one change going from spec to merge, with people approving the spec b
 
 ## Before the interview (do once)
 
-1. `npm install`
+1. Use Node 26 (the current LTS, as of December 2026; `.nvmrc` pins it, so `nvm use` works), then `npm install`.
 2. `npm run db:up` (MongoDB 7 in Docker) and wait for it to be healthy.
 3. `npm test` should pass (the integration tests need MongoDB on `mongodb://localhost:27017`, or set `MONGODB_URI`).
-4. Install OpenSpec (`npm install -g @fission-ai/openspec@latest`, Node 20.19+; verified with 2.4.1) and run `openspec init --tools claude` in this repo. This writes the agent skills for your assistant. Check which commands it created before the interview, because the names have changed between versions. On 2.4.1 the core workflow is `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change` and `/openspec-archive-change`. Older versions use `/opsx:propose`, `/opsx:apply` and `/opsx:archive`. Update slide notes and the script to match what you see.
+4. Install OpenSpec (`npm install -g @fission-ai/openspec@latest`; it needs Node 20.19+ and was verified with 2.4.1) and run `openspec init --tools claude` in this repo. This writes the agent skills for your assistant. Check which commands it created before the interview, because the names have changed between versions. On 2.4.1 the core workflow is `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change` and `/openspec-archive-change`. Older versions use `/opsx:propose`, `/opsx:apply` and `/opsx:archive`. Update slide notes and the script to match what you see.
 5. `openspec validate --specs` should report `payments` as valid, and `openspec list --specs` should show 3 requirements.
 6. Create the checkpoint tags (see below) and the `vibe` branch contrast.
 7. Record a 3-minute screen capture of the full flow as the fallback.

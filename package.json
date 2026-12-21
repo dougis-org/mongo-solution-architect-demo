@@ -5,7 +5,7 @@
   "description": "Small MongoDB-backed payments service used to demo OpenSpec (spec-driven development with AI agents).",
   "type": "module",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.0",
     "@types/supertest": "^6.0.2",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
