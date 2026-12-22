@@ -72,6 +72,7 @@ A good spec delta covers:
 Likely MongoDB design to discuss with a technical audience:
 
 - A unique index on the key (scoped by customer if you choose) turns concurrency into a database guarantee: insert the key first, and the loser of the race gets a duplicate-key error (code 11000) and replays.
+- Duplicate-key replay is only safe once the first request has finished. Decide what a concurrent duplicate sees while the first is still in flight (for example `409` or a short wait), and what happens if the first request crashes after inserting the key (store a status such as `in_progress` or `completed` with the key, and let the TTL or a retry reclaim a stuck one). A good spec states this, or says it is out of scope.
 - A TTL index (`expireAfterSeconds`) on a date field expires keys without a cleanup job. Note the TTL monitor runs about once a minute, so expiry is approximate and tests should not wait for it.
 - Store a hash of the request body with the key to detect the "different body" case.
 - All index creation belongs in `ensureIndexes` in `src/db.ts` so tests and startup agree.
