@@ -9,6 +9,8 @@ export interface PaymentDoc {
   customerId: string;
   status: PaymentStatus;
   createdAt: Date;
+  idempotencyKey?: string;
+  requestFingerprint?: string;
 }
 
 /** Shape returned by the API. */

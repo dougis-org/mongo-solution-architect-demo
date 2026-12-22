@@ -17,7 +17,7 @@ npm test             # integration tests need MongoDB on localhost:27017
 npm run dev          # API on http://localhost:3000
 ```
 
-To generate data, run `npm run dev` and open http://localhost:3000: a page with buttons to send one payment, send a retry (twice), send 5 at once (race), or create 20 random payments, with an optional `Idempotency-Key`. It works before and after the idempotency change (today the key is ignored, so a retry makes two payments).
+To generate data, run `npm run dev` and open http://localhost:3000: a page with buttons to send one payment, send a retry (twice), send 5 at once (race), or create 20 random payments, with an optional `Idempotency-Key`. `POST /payments` honors the `Idempotency-Key` header: a repeat with the same key and body returns the original payment (201, same `id`, `Idempotency-Replayed: true`) and creates nothing; the same key with a different body is rejected with 422 `idempotency_key_reused`. A key stops deduplicating 72 hours after its payment was created; after that the same key creates a new payment (the old payment is kept). Without the header every request creates a payment.
 
 To look at the data: `npm run db:ui` starts a no-auth web browser at http://localhost:8081 (localhost only; `MONGO_UI_PORT` changes the port), or `npm run db:shell` opens mongosh on `payments_demo`. You can also point MongoDB Compass at `mongodb://localhost:27017`. `npm run db:down` stops everything.
 

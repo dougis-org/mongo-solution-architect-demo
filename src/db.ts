@@ -18,5 +18,12 @@ export async function connect(uri: string, dbName: string): Promise<Database> {
  * startup and in tests.
  */
 export async function ensureIndexes(db: Db): Promise<void> {
-  await db.collection("payments").createIndex({ createdAt: -1 });
+  const payments = db.collection("payments");
+  await payments.createIndex({ createdAt: -1 });
+  // Unique only for payments that carry a string key; no TTL, because expiry
+  // must not delete the payment (keys are released lazily on reuse).
+  await payments.createIndex(
+    { idempotencyKey: 1 },
+    { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } } },
+  );
 }

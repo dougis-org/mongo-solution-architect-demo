@@ -1,7 +1,7 @@
 import { Router } from "express";
-import type { PaymentsRepository } from "./repository.js";
+import { IdempotencyKeyReusedError, type PaymentsRepository } from "./repository.js";
 import { toResponse } from "./types.js";
-import { validateCreatePayment } from "./validation.js";
+import { validateCreatePayment, validateIdempotencyKey } from "./validation.js";
 
 export function paymentsRouter(repo: PaymentsRepository): Router {
   const router = Router();
@@ -13,9 +13,21 @@ export function paymentsRouter(repo: PaymentsRepository): Router {
         res.status(400).json({ error: "invalid_request", details: result.errors });
         return;
       }
-      const payment = await repo.create(result.value);
+      const keyResult = validateIdempotencyKey(req.get("Idempotency-Key"));
+      if (!keyResult.ok) {
+        res.status(400).json({ error: "invalid_request", details: [keyResult.error] });
+        return;
+      }
+      const { payment, replayed } = await repo.create(result.value, keyResult.key);
+      if (replayed) {
+        res.set("Idempotency-Replayed", "true");
+      }
       res.status(201).json(toResponse(payment));
     } catch (err) {
+      if (err instanceof IdempotencyKeyReusedError) {
+        res.status(422).json({ error: "idempotency_key_reused" });
+        return;
+      }
       next(err);
     }
   });
