@@ -11,12 +11,12 @@ context: |
 rules:
   proposal:
     - State what is out of scope.
-    - Clients already supply the Idempotency-Key header with a value they generate (the web UI in public/ and the Bruno requests in bruno/ both send it). The server ignores it today. Do not plan work to add the header to those clients.
+    - For the add-payment-idempotency change: clients already supply the Idempotency-Key header with a value they generate (the web UI in public/ and the Bruno requests in bruno/ both send it). The server ignores it today. Do not plan work to add the header to those clients. This does not limit unrelated changes to public/ or bruno/.
   specs:
     - Express changes to existing API behavior as deltas (ADDED or MODIFIED requirements) on the existing capability in openspec/specs/payments/spec.md. Do not create a new capability for it.
     - Every requirement needs at least one WHEN/THEN scenario that can be tested through the HTTP API.
   design:
     - Name any MongoDB indexes involved and why, including uniqueness and expiry (TTL) behavior.
   tasks:
-    - Do not add tasks that change public/ or bruno/; they already send the Idempotency-Key header.
+    - For the add-payment-idempotency change, do not add tasks that change public/ or bruno/; they already send the Idempotency-Key header. Other changes may touch them.
     - Include a test task for every scenario in the spec delta.
