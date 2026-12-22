@@ -8,7 +8,7 @@ See [DEMO.md](DEMO.md) for the runbook and answer key.
 
 ```bash
 npm install
-npm run db:up        # MongoDB 7 via Docker
+npm run db:up        # MongoDB 9 via Docker
 npm test             # integration tests need MongoDB on localhost:27017
 npm run dev          # API on http://localhost:3000
 ```
