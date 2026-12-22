@@ -5,7 +5,7 @@ Goal: show one change going from spec to merge, with people approving the spec b
 ## Before the interview (do once)
 
 1. Use Node 26 (the current LTS, as of December 2026; `.nvmrc` pins it, so `nvm use` works), then `npm install`.
-2. `npm run db:up` (MongoDB 7 in Docker) and wait for it to be healthy.
+2. `npm run db:up` (MongoDB 9 in Docker) and wait for it to be healthy.
 3. `npm test` should pass (the integration tests need MongoDB on `mongodb://localhost:27017`, or set `MONGODB_URI`).
 4. Install OpenSpec (`npm install -g @fission-ai/openspec@latest`; it needs Node 20.19+ and was verified with 2.4.1 and 2.4.2) and run `openspec init --tools claude` in this repo. This writes the agent skills for your assistant (on 2.4.2 they land in `~/.claude/skills` and `~/.agents/skills`, user-wide, so nothing generated appears in the repo). Check which commands it created before the interview, because the names have changed between versions. On 2.4.1 and 2.4.2 the core workflow is `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change` and `/openspec-archive-change`. Older versions use `/opsx:propose`, `/opsx:apply` and `/opsx:archive`. Update slide notes and the script to match what you see.
 5. `openspec validate --specs` should report `payments` as valid, and `openspec list --specs` should show 3 requirements.
@@ -23,7 +23,7 @@ Turn telemetry off if asked about data: `openspec config set telemetry.enabled f
 | `test/validation.test.ts` | Unit tests that need no database. |
 | `openspec/specs/payments/spec.md` | Seeded spec of current behavior (3 requirements). |
 | `openspec/config.yaml` | Project context and per-artifact rules the agent receives. |
-| `docker-compose.yml` | Local MongoDB 7. |
+| `docker-compose.yml` | Local MongoDB 9. |
 
 ## Live flow (about 12 minutes)
 
