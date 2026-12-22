@@ -13,7 +13,7 @@ npm test             # integration tests need MongoDB on localhost:27017
 npm run dev          # API on http://localhost:3000
 ```
 
-Set `MONGODB_URI` and `MONGODB_DB` (see `.env.example`) to use another database.
+Set `MONGODB_URI` and `MONGODB_DB` (see `.env.example`) to use another database. If port 27017 is busy, run `MONGO_PORT=27018 npm run db:up` and use `MONGODB_URI=mongodb://localhost:27018`.
 
 ## API (today)
 
