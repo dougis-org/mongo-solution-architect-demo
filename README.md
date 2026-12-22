@@ -6,6 +6,10 @@ See [DEMO.md](DEMO.md) for the runbook and answer key.
 
 ## Quick start
 
+**One command for the demo:** `npm run demo` starts MongoDB 9 and the data browser in Docker, waits until they are healthy, then runs the API with the data generator page, and prints the URLs. If a default port (27017, 8081, 3000) is busy it picks the next free one. `npm run db:down` stops the containers.
+
+Step by step:
+
 ```bash
 npm install
 npm run db:up        # MongoDB 9 via Docker
