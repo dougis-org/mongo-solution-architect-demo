@@ -12,6 +12,7 @@ rules:
   proposal:
     - State what is out of scope.
   specs:
+    - Express changes to existing API behavior as deltas (ADDED or MODIFIED requirements) on the existing capability in openspec/specs/payments/spec.md. Do not create a new capability for it.
     - Every requirement needs at least one WHEN/THEN scenario that can be tested through the HTTP API.
   design:
     - Name any MongoDB indexes involved and why, including uniqueness and expiry (TTL) behavior.

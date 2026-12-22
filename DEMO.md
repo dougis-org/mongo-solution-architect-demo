@@ -39,8 +39,10 @@ Show the generated folder under `openspec/changes/add-payment-idempotency/`: pro
 
 **2. Review (3 min).** Read the requirements aloud and hand control to the technical stakeholder: "What would you change?" Make their edit live. Fallback edits if they have none:
 
-- change retention from 24 to 72 hours, or
-- add a scenario: same key with a different body returns 422.
+- change retention from 24 to 72 hours (if the proposal has no expiry, add one: the agent chooses differently from run to run), or
+- add a scenario: same key with a different body returns 422 (skip this if the proposal already has it).
+
+After any edit to the spec delta, tell the agent: "I edited the spec delta. Update the proposal, design and tasks to match, no code yet." In the dry run, apply stopped and asked a question because `design.md` and `tasks.md` still contradicted the edited spec. This costs about 40 seconds.
 
 Ask the business stakeholder: "What does a duplicate charge cost you?"
 
@@ -48,9 +50,13 @@ Ask the business stakeholder: "What does a duplicate charge cost you?"
 
 **4. Verify (1 min).** Run `npm test` and `openspec validate add-payment-idempotency`. Show the duplicate-request scenario passing.
 
-**5. Archive (2 min).** Run the archive command. Show `openspec/specs/payments/spec.md` now containing the new requirement, and the change moved under `openspec/changes/archive/`.
+**5. Archive (2 min).** Run the archive command. It asks whether to sync the delta into the main spec first; answer yes (sync now). Show `openspec/specs/payments/spec.md` now containing the new requirement, and the change moved under `openspec/changes/archive/`.
 
 **Optional contrast (1 min).** On branch `vibe`, show the diff from the one-line prompt below and the questions it silently answered.
+
+## Keep the answer key away from the agent
+
+This file is in the repo, so an agent can read it, and the output then matches the key too well. Before any live or rehearsal run, move it out of the tree to a unique path (`HOLD=$(mktemp) && mv DEMO.md "$HOLD"`) and move that same file back afterwards (`mv "$HOLD" DEMO.md`). Note that `scripts/reset-demo.sh` restores it, because it runs `git reset --hard`.
 
 ## The no-spec contrast (prepare on branch `vibe`)
 
