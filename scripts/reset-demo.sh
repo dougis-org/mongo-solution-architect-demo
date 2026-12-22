@@ -9,7 +9,10 @@ if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
   exit 1
 fi
 
-echo "This discards ALL uncommitted work and moves HEAD to ${TAG}."
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+OLD="$(git rev-parse --short HEAD)"
+echo "This discards ALL uncommitted work and moves the current branch (${BRANCH}, at ${OLD}) to ${TAG}."
+echo "Commits made on ${BRANCH} after ${TAG} become unreachable; recover with: git reset --hard ${OLD}"
 read -r -p "Type 'reset' to continue: " answer
 if [[ "${answer}" != "reset" ]]; then
   echo "Aborted."
