@@ -16,6 +16,7 @@ describe("validateCreatePayment", () => {
 
   it.each([
     [{ amount: 0, currency: "USD", customerId: "c" }, "amount"],
+    [{ amount: 2 ** 53, currency: "USD", customerId: "c" }, "amount"],
     [{ amount: 1.5, currency: "USD", customerId: "c" }, "amount"],
     [{ amount: 100, currency: "US", customerId: "c" }, "currency"],
     [{ amount: 100, currency: "USD", customerId: "  " }, "customerId"],

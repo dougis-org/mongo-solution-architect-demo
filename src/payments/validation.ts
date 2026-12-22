@@ -10,7 +10,7 @@ export function validateCreatePayment(body: unknown): ValidationResult {
 
   const { amount, currency, customerId } = input;
 
-  if (typeof amount !== "number" || !Number.isInteger(amount) || amount <= 0) {
+  if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0) {
     errors.push("amount must be a positive integer in minor units");
   }
   if (typeof currency !== "string" || !/^[A-Za-z]{3}$/.test(currency)) {
