@@ -40,6 +40,24 @@ describe("POST /payments (baseline behavior)", () => {
     expect(res.body.error).toBe("invalid_request");
   });
 
+  it("rejects malformed JSON with 400, not 500", async () => {
+    const res = await request(app)
+      .post("/payments")
+      .set("content-type", "application/json")
+      .send("{not json");
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("invalid_request");
+  });
+
+  it("rejects an oversized body with 413", async () => {
+    const res = await request(app)
+      .post("/payments")
+      .send({ amount: 1, currency: "USD", customerId: "x".repeat(200_000) });
+
+    expect(res.status).toBe(413);
+  });
+
   it("rejects a missing customer with 400", async () => {
     const res = await request(app)
       .post("/payments")

@@ -14,6 +14,11 @@ export function createApp(db: Db): Express {
   app.use("/payments", paymentsRouter(new PaymentsRepository(db)));
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+    const status = (err as { status?: unknown }).status;
+    if (typeof status === "number" && status >= 400 && status < 500) {
+      res.status(status).json({ error: "invalid_request" });
+      return;
+    }
     console.error(err);
     res.status(500).json({ error: "internal_error" });
   };
