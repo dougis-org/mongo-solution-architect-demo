@@ -1,0 +1,45 @@
+meta {
+  name: Retry creates a second payment (today)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/payments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "amount": 4200,
+    "currency": "USD",
+    "customerId": "{{customerId}}_retry"
+  }
+}
+
+docs {
+  Run this twice. Both runs return 201 with different ids: the gap the demo fixes.
+  After the idempotency change, add an Idempotency-Key header and the second run should replay.
+}
+
+script:post-response {
+  const prev = bru.getVar("retryFirstId");
+  if (prev) {
+    bru.setVar("retrySecondId", res.getBody().id);
+  } else {
+    bru.setVar("retryFirstId", res.getBody().id);
+  }
+}
+
+tests {
+  test("201 captured", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("second run yields a different id (no idempotency yet)", function () {
+    const second = bru.getVar("retrySecondId");
+    if (second) {
+      expect(second).to.not.equal(bru.getVar("retryFirstId"));
+    }
+  });
+}

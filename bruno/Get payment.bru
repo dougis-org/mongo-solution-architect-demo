@@ -1,0 +1,22 @@
+meta {
+  name: Get payment
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/payments/{{paymentId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Run "Create payment" first; it stores paymentId.
+}
+
+tests {
+  test("200 and same id", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(bru.getVar("paymentId"));
+  });
+}
