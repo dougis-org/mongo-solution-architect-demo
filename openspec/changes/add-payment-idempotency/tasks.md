@@ -15,6 +15,14 @@
 - [ ] 2.6 Test scenario "Replay returns the stored payment unchanged" (replay body equals first body, payment count unchanged); verify the test passes.
 - [ ] 2.7 Test scenario "Same key, different amount"; verify 422 `idempotency_key_reused` and only one payment stored.
 
+## 2b. Key expiry (72 hours)
+
+- [ ] 2b.1 Add `IDEMPOTENCY_WINDOW_MS` (72 hours) and, in `PaymentsRepository.create`, handle an existing payment older than the window by releasing its key with the conditional `$unset` and retrying the insert (bounded attempts, then error); verify with the tests below.
+- [ ] 2b.2 Test scenario "Key reuse after expiry": backdate the first payment's `createdAt` by more than 72 hours directly in the DB, repeat the request; verify 201, a new id, no replay header, two payments stored, and the old payment still exists without `idempotencyKey`.
+- [ ] 2b.3 Test the boundary: a payment just under 72 hours old still replays, one just over does not.
+- [ ] 2b.4 Test an expired key with a different body creates a new payment (201), not 422 `idempotency_key_reused`.
+- [ ] 2b.5 Test five simultaneous requests on an expired key; verify all 201, one new id, and two payments in total (old and new).
+
 ## 3. Concurrency, optional key, validation
 
 - [ ] 3.1 Test scenario "Five simultaneous requests" using `Promise.all` of five identical requests; verify all 201, one distinct id, one stored payment.
@@ -27,7 +35,7 @@
 ## 4. Cleanup and docs
 
 - [ ] 4.1 Remove the "retries today" describe block (and its KNOWN GAP comment) from `test/payments.test.ts`, since 2.4 supersedes it; verify `npm test` passes with no reference to the old behavior in `test/`.
-- [ ] 4.2 Update `README.md` where it says the key is ignored today (lines about the demo page) to describe replay behavior; verify the text matches the spec. Do not change `public/` or `bruno/`.
+- [ ] 4.2 Update `README.md` where it says the key is ignored today (lines about the demo page) to describe replay behavior and the 72-hour key expiry; verify the text matches the spec. Do not change `public/` or `bruno/`.
 - [ ] 4.3 Run `openspec validate add-payment-idempotency --strict` and the full `npm test` against MongoDB; verify both pass.
 
 ## Workflow follow-up
