@@ -13,6 +13,8 @@ npm test             # integration tests need MongoDB on localhost:27017
 npm run dev          # API on http://localhost:3000
 ```
 
+To generate data, run `npm run dev` and open http://localhost:3000: a page with buttons to send one payment, send a retry (twice), send 5 at once (race), or create 20 random payments, with an optional `Idempotency-Key`. It works before and after the idempotency change (today the key is ignored, so a retry makes two payments).
+
 To look at the data: `npm run db:ui` starts a no-auth web browser at http://localhost:8081 (localhost only; `MONGO_UI_PORT` changes the port), or `npm run db:shell` opens mongosh on `payments_demo`. You can also point MongoDB Compass at `mongodb://localhost:27017`. `npm run db:down` stops everything.
 
 Set `MONGODB_URI` and `MONGODB_DB` (see `.env.example`) to use another database. If port 27017 is busy, run `MONGO_PORT=27018 npm run db:up` and use `MONGODB_URI=mongodb://localhost:27018`.

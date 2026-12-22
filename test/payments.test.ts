@@ -67,6 +67,14 @@ describe("POST /payments (baseline behavior)", () => {
   });
 });
 
+describe("data generator page", () => {
+  it("serves the demo UI at /", async () => {
+    const res = await request(app).get("/");
+    expect(res.status).toBe(200);
+    expect(res.text).toContain("Payments demo");
+  });
+});
+
 describe("GET /payments/:id (baseline behavior)", () => {
   it("returns a created payment", async () => {
     const created = await request(app)
