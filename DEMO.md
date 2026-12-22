@@ -31,9 +31,9 @@ Use your assistant's commands as created by `openspec init`.
 
 **0. Setup (1 min).** Show the tree and `openspec/specs/payments/spec.md`. Say: "This is today's behavior, written down."
 
-**1. Propose (3 min).** Prompt:
+**1. Explore / propose (3 min).** Use this prompt to start (with `/openspec-explore` first if you want to think it through, then `/openspec-propose`; or straight to `/openspec-propose`):
 
-> Retried POST /payments requests must not create duplicate charges. Clients send an Idempotency-Key header. Call the change add-payment-idempotency.
+> Retried POST /payments requests must not create duplicate charges. Clients already send an Idempotency-Key header with a value they supply (the web UI at / and the Bruno collection do; the server ignores it today). Call the change add-payment-idempotency.
 
 Show the generated folder under `openspec/changes/add-payment-idempotency/`: proposal, spec delta, design and tasks. Open the spec delta. No code has been written.
 

@@ -10,6 +10,10 @@ post {
   auth: none
 }
 
+headers {
+  Idempotency-Key: bruno-retry-demo-1
+}
+
 body:json {
   {
     "amount": 4200,
@@ -19,8 +23,8 @@ body:json {
 }
 
 docs {
-  Run this twice. Both runs return 201 with different ids: the gap the demo fixes.
-  After the idempotency change, add an Idempotency-Key header and the second run should replay.
+  Sends an Idempotency-Key. Run this twice. Today the server ignores the key, so both runs return 201 with different ids: the gap the demo fixes.
+  After the idempotency change the second run should replay the first (same id); change the key to start fresh.
 }
 
 script:post-response {
