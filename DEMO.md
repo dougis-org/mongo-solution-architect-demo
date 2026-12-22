@@ -56,7 +56,7 @@ Ask the business stakeholder: "What does a duplicate charge cost you?"
 
 ## Keep the answer key away from the agent
 
-This file is in the repo, so an agent can read it, and the output then matches the key too well. Before any live or rehearsal run, move it out of the tree (`mv DEMO.md ~/demo-runbook.md`) and restore it afterwards (`git checkout DEMO.md`). Note that `scripts/reset-demo.sh` restores it, because it runs `git reset --hard`.
+This file is in the repo, so an agent can read it, and the output then matches the key too well. Before any live or rehearsal run, move it out of the tree to a unique path (`HOLD=$(mktemp) && mv DEMO.md "$HOLD"`) and move that same file back afterwards (`mv "$HOLD" DEMO.md`). Note that `scripts/reset-demo.sh` restores it, because it runs `git reset --hard`.
 
 ## The no-spec contrast (prepare on branch `vibe`)
 
