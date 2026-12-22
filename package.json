@@ -14,6 +14,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "demo": "bash scripts/demo-up.sh",
     "db:up": "docker compose up -d mongo",
     "db:down": "docker compose --profile ui down",
     "db:ui": "docker compose --profile ui up -d",
