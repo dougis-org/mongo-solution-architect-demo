@@ -56,3 +56,10 @@ The API SHALL respond 400 with error "invalid_request" and create no payment whe
 #### Scenario: Failed validation does not consume the key
 - **WHEN** a client sends `POST /payments` with key "key-7" and `amount` -5, then sends a valid body with key "key-7"
 - **THEN** the first response is 400, the second is 201 and does not carry `Idempotency-Replayed`, and one payment exists
+
+### Requirement: Idempotency keys expire
+An idempotency key SHALL stop deduplicating requests 72 hours after the payment it belongs to was created. After that, the same key SHALL create a new payment. Expiry SHALL NOT require a cleanup job and SHALL NOT delete the payment itself.
+
+#### Scenario: Key reuse after expiry
+- **WHEN** a client sends `POST /payments` with a key more than 72 hours after the first request that used it
+- **THEN** a new payment is created and the response is 201 without a replay marker
