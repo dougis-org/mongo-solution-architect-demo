@@ -13,6 +13,8 @@ npm test             # integration tests need MongoDB on localhost:27017
 npm run dev          # API on http://localhost:3000
 ```
 
+To look at the data: `npm run db:ui` starts a no-auth web browser at http://localhost:8081 (localhost only; `MONGO_UI_PORT` changes the port), or `npm run db:shell` opens mongosh on `payments_demo`. You can also point MongoDB Compass at `mongodb://localhost:27017`. `npm run db:down` stops everything.
+
 Set `MONGODB_URI` and `MONGODB_DB` (see `.env.example`) to use another database. If port 27017 is busy, run `MONGO_PORT=27018 npm run db:up` and use `MONGODB_URI=mongodb://localhost:27018`.
 
 ## API (today)

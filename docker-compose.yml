@@ -8,3 +8,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # Optional data browser: npm run db:ui, then open http://localhost:8081
+  mongo-ui:
+    image: mongo-express:1.0.2
+    profiles: ["ui"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${MONGO_UI_PORT:-8081}:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017
+      ME_CONFIG_BASICAUTH: "false"
+

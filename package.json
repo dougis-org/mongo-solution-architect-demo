@@ -15,7 +15,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:up": "docker compose up -d mongo",
-    "db:down": "docker compose down"
+    "db:down": "docker compose --profile ui down",
+    "db:ui": "docker compose --profile ui up -d",
+    "db:shell": "docker compose exec mongo mongosh payments_demo"
   },
   "dependencies": {
     "express": "^4.21.2",
