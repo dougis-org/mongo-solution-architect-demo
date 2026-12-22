@@ -1,3 +1,4 @@
+import path from "node:path";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import type { Db } from "mongodb";
 import { PaymentsRepository } from "./payments/repository.js";
@@ -6,6 +7,8 @@ import { paymentsRouter } from "./payments/routes.js";
 export function createApp(db: Db): Express {
   const app = express();
   app.use(express.json());
+  // Demo data generator page (public/index.html).
+  app.use(express.static(path.join(import.meta.dirname, "../public")));
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });

@@ -1,0 +1,36 @@
+meta {
+  name: Create payment
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/payments
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "amount": 1250,
+    "currency": "usd",
+    "customerId": "{{customerId}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("paymentId", res.getBody().id);
+  }
+}
+
+tests {
+  test("201 captured, currency upper-cased", function () {
+    expect(res.getStatus()).to.equal(201);
+    const b = res.getBody();
+    expect(b.status).to.equal("captured");
+    expect(b.currency).to.equal("USD");
+    expect(b.amount).to.equal(1250);
+    expect(b.id).to.be.a("string");
+  });
+}

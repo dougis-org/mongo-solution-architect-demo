@@ -1,0 +1,25 @@
+meta {
+  name: Create payment (malformed JSON)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/payments
+  body: text
+  auth: none
+}
+
+headers {
+  content-type: application/json
+}
+
+body:text {
+  {not json
+}
+
+tests {
+  test("400, not 500", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

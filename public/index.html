@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments demo: data generator</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 2rem auto; max-width: 62rem; padding: 0 1rem; color: #1b1b1b; }
+  h1 { font-size: 1.4rem; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; align-items: end; }
+  label { display: flex; flex-direction: column; font-size: .85rem; gap: .2rem; }
+  input { font: inherit; padding: .4rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+  button { font: inherit; padding: .5rem .9rem; cursor: pointer; }
+  .hint { color: #555; font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 1rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .35rem .5rem; text-align: left; }
+  .s2 { color: #0a6b2b; } .s4 { color: #9a5b00; } .s5 { color: #b00020; }
+  #summary { margin-top: 1rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Payments demo: data generator</h1>
+<p class="hint">Sends requests to <code>POST /payments</code>. The optional key is sent as an <code>Idempotency-Key</code> header. Before the idempotency change the server ignores it, so a retry creates a second payment. After it, a retry should replay the first one.</p>
+
+<form id="f">
+  <label>Amount (minor units)<input id="amount" type="number" value="1250" step="1"></label>
+  <label>Currency<input id="currency" value="USD" maxlength="3"></label>
+  <label>Customer id<input id="customerId" value="cust_demo"></label>
+  <label>Idempotency-Key (optional)<input id="key" placeholder="leave empty for none"></label>
+</form>
+
+<div class="row">
+  <button id="send">Send once</button>
+  <button id="retry">Send twice (retry)</button>
+  <button id="parallel">Send 5 at once (race)</button>
+  <button id="newkey" type="button">New random key</button>
+  <button id="bulk" type="button">Create 20 random payments</button>
+  <button id="clear" type="button">Clear log</button>
+</div>
+
+<div id="summary"></div>
+<table>
+  <thead><tr><th>#</th><th>Status</th><th>Payment id</th><th>Replay header</th><th>Body sent / error</th></tr></thead>
+  <tbody id="log"></tbody>
+</table>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let n = 0;
+const ids = new Set();
+
+function body() {
+  return { amount: Number($("amount").value), currency: $("currency").value, customerId: $("customerId").value };
+}
+
+async function post(payload, key) {
+  const headers = { "content-type": "application/json" };
+  if (key) headers["Idempotency-Key"] = key;
+  const res = await fetch("/payments", { method: "POST", headers, body: JSON.stringify(payload) });
+  let data = {};
+  try { data = await res.json(); } catch { /* non-JSON body */ }
+  const replay = [...res.headers.entries()].filter(([k]) => /replay/i.test(k)).map(([k, v]) => `${k}: ${v}`).join(", ");
+  return { status: res.status, data, replay };
+}
+
+function addRow(r, payload, key) {
+  n += 1;
+  if (r.data && r.data.id) ids.add(r.data.id);
+  const tr = document.createElement("tr");
+  const cells = [
+    String(n),
+    String(r.status),
+    (r.data && r.data.id) || "",
+    r.replay || "",
+    r.data && r.data.error ? `${r.data.error} ${JSON.stringify(r.data.details || "")}` : `${JSON.stringify(payload)}${key ? " key=" + key : ""}`,
+  ];
+  cells.forEach((text, i) => {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (i === 1) td.className = "s" + String(r.status)[0];
+    tr.appendChild(td);
+  });
+  $("log").prepend(tr);
+  $("summary").textContent = `${n} requests, ${ids.size} distinct payment ids`;
+}
+
+async function run(times, parallel) {
+  const payload = body();
+  const key = $("key").value.trim();
+  const calls = () => post(payload, key).catch((e) => ({ status: 0, data: { error: String(e) }, replay: "" }));
+  if (parallel) {
+    const results = await Promise.all(Array.from({ length: times }, calls));
+    results.forEach((r) => addRow(r, payload, key));
+  } else {
+    for (let i = 0; i < times; i++) addRow(await calls(), payload, key);
+  }
+}
+
+const customers = ["cust_a", "cust_b", "cust_c", "cust_d"];
+const currencies = ["USD", "EUR", "GBP"];
+async function bulk() {
+  for (let i = 0; i < 20; i++) {
+    const payload = {
+      amount: 100 + Math.floor(Math.random() * 99900),
+      currency: currencies[i % currencies.length],
+      customerId: customers[Math.floor(Math.random() * customers.length)],
+    };
+    addRow(await post(payload, ""), payload, "");
+  }
+}
+
+$("send").onclick = () => run(1, false);
+$("retry").onclick = () => run(2, false);
+$("parallel").onclick = () => run(5, true);
+$("bulk").onclick = bulk;
+$("newkey").onclick = () => { $("key").value = crypto.randomUUID(); };
+$("clear").onclick = () => { $("log").replaceChildren(); n = 0; ids.clear(); $("summary").textContent = ""; };
+$("f").onsubmit = (e) => e.preventDefault();
+</script>
+</body>
+</html>
