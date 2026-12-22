@@ -1,0 +1,19 @@
+schema: spec-driven
+
+# Project context: only constraints an agent cannot infer by reading the code.
+context: |
+  Payments API backed by MongoDB 7. TypeScript, ESM, Express, official mongodb driver, Vitest.
+  Money is always an integer in minor units (for example cents) with an ISO 4217 currency code.
+  Indexes are declared in src/db.ts (ensureIndexes) so they exist at startup and in tests.
+  Retries by clients and gateways are normal in production. A retry must never create a second charge.
+
+# Per-artifact rules
+rules:
+  proposal:
+    - State what is out of scope.
+  specs:
+    - Every requirement needs at least one WHEN/THEN scenario that can be tested through the HTTP API.
+  design:
+    - Name any MongoDB indexes involved and why, including uniqueness and expiry (TTL) behavior.
+  tasks:
+    - Include a test task for every scenario in the spec delta.
